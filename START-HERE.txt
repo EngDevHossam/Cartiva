@@ -1,0 +1,20 @@
+Commerce 3.0  |  com.rmztech.commerce
+
+لفتح المشروع على الماك
+١. فك ضغط الملف في مجلد جديد.
+٢. في Android Studio اختار File ثم Open وافتح مجلد Commerce-Studio اللي فيه settings.gradle.kts.
+٣. استخدم Gradle JDK 17 من Settings ثم Build, Execution, Deployment ثم Build Tools ثم Gradle.
+٤. لو SDK 35 أو Build Tools 35.0.0 مش موجودين، ثبّتهم من SDK Manager.
+٥. أول Gradle Sync محتاج إنترنت. شغّل app على جهاز أو محاكي Android 8 أو أحدث.
+المشروع مستقل. مفيش ملفات تنسخها لمشروع Commerce2، ومفيش API Key مطلوب.
+
+للتجربة المباشرة
+ملف التثبيت في demo/Commerce-debug.apk.
+الطلب والدفع تجريبيين. استخدم عنوان وهمي. آخر إيصال محفوظ على الجهاز.
+جرّب البحث عن Sage أو سماعات واستخدم SAVE10 في السلة.
+زر عربي أو EN موجود في الصفحة الرئيسية، والوضع الداكن بيتبع النظام.
+
+أماكن الملفات
+كل شاشة في مجلد مستقل تحت feature. غيّر عرض الشجرة إلى Project عشان تشوف كل الموديولات.
+README.md فيه روابط الشاشات والتصميمات. شرح التقسيم في docs/Architecture.md.
+تقرير الاختبارات في demo/Verification.txt. خطوات قياس الأداء في docs/Benchmarking.md.
