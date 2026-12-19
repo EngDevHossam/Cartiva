@@ -1,82 +1,172 @@
-# Commerce • Android (Portfolio edition)
 
-An original e-commerce storefront designed for learning Senior Android engineering using Kotlin and Jetpack Compose. Package: `com.rmztech.commerce`.
+# Cartiva — Android E-Commerce
 
-## Open in Android Studio
+A modern, modular Android e-commerce application built with Kotlin and Jetpack Compose, featuring a scalable architecture, reactive state management, offline caching, and an end-to-end shopping experience.
 
-1. Extract the ZIP. Choose **File > Open** and select the **Commerce** directory containing `settings.gradle.kts`.
-2. Use the IDE's embedded JDK 17 (or a separately installed JDK 17). Install Android SDK Platform **37** and Build Tools **36.0.0** in SDK Manager.
-3. Allow Gradle Sync and dependency downloads. The wrapper is included; AGP 9.4.1 uses Gradle 9.6.0. Kotlin 2.2.10 uses AGP built-in Kotlin; no duplicate Android Kotlin plugin.
-4. Select the `app` run configuration, connect an API 26+ device/emulator, and Run.
-5. **This revision was not compiled in the authoring environment.** See [Verification](docs/Verification.md). Send the first actual Gradle error if sync fails; do not change many versions at once.
+![Kotlin](https://img.shields.io/badge/Kotlin-2.2.10-7F52FF?logo=kotlin)
+![Android](https://img.shields.io/badge/Android-Native-3DDC84?logo=android)
+![Compose](https://img.shields.io/badge/Jetpack-Compose-4285F4)
+![Architecture](https://img.shields.io/badge/Architecture-Clean%20%2B%20MVI-blue)
+![Modules](https://img.shields.io/badge/Modules-30-orange)
+![Screens](https://img.shields.io/badge/Screens-21-success)
 
-No Convention Plugins, API secrets, service-account credentials or production signing keys are required. The project is independent of an existing Commerce project. Keep this folder separate first.
+## Screenshots
 
-## Demo journey
+<p align="center">
+  <img src="screenshots/home.png" width="180"/>
+  <img src="screenshots/search.png" width="180"/>
+  <img src="screenshots/product.png" width="180"/>
+</p>
 
-- First launch: three onboarding screens in one pager-like flow. Skip or start shopping.
-- Home: featured collection, category chips, dedicated categories, navigation.
-- Search: debounced query, price/rating sorting, filter by category and available stock, Paging 3.
-- Details: product images, color variants for the bundled headphones, reviews, stock, favorites and add to bag.
-- Wishlist and shopping cart: persisted saved items, quantities and stock limits. Promo code **SAVE10**.
-- Checkout: select a **fictional** address, choose shipping and simulated card or cash. Review then place a demo order. No card data is requested or real payment taken.
-- Confirmation, order history, details and simulated tracking. Last 100 receipts persist locally.
-- Profile: guest mode, test login against DummyJSON, locally simulated registration, reset and OTP (123456).
-- Settings: Arabic/English, dark/light/system, local order inbox and permission for optional system order notifications.
-- Deep link: `adb shell am start -a android.intent.action.VIEW -d "commerce://product/-1" com.rmztech.commerce`.
+<p align="center">
+  <img src="screenshots/cart.png" width="180"/>
+  <img src="screenshots/account.png" width="180"/>
+</p>
 
-![Original visual concept: browsing](docs/browse-concept.png)
-![Original visual concept: checkout](docs/checkout-concept.png)
+## Features
 
-Concept images are design references from the earlier project, not screenshots of the current running build.
+- User authentication and guest shopping
+- Onboarding and account management
+- Product catalog and categories
+- Product search, sorting and filtering
+- Product details and reviews
+- Favorites and shopping cart
+- Promotional codes and price calculations
+- Delivery address and shipping options
+- Simulated payment and checkout
+- Order history and simulated order tracking
+- Local notifications
+- Offline catalog caching
+- Pagination
+- Deep linking
+- Arabic and English localization
+- RTL support
+- Light and dark themes
+
+## Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| Kotlin | Programming language |
+| Jetpack Compose | Declarative UI |
+| Material 3 | Design system |
+| Clean Architecture | Separation of concerns |
+| MVI | UI state management |
+| Hilt | Dependency injection |
+| Retrofit & OkHttp | REST API integration |
+| Room | Local database |
+| DataStore | Preferences and persistence |
+| Coroutines & Flow | Asynchronous programming |
+| StateFlow | Reactive UI state |
+| Paging 3 | Product pagination |
+| Coil | Image loading and caching |
+| WorkManager | Background synchronization |
+| Android Keystore | Secure test token storage |
+| Navigation Compose | Screen navigation |
+| GitHub Actions | CI/CD configuration |
 
 ## Architecture
 
-30 modules are included by default (including app), plus optional benchmark.
+The application follows Clean Architecture principles combined with MVI and a multi-module structure.
+
+```mermaid
+flowchart TD
+    UI[Jetpack Compose UI] --> VM[ViewModel / MVI]
+    VM --> UC[Use Cases]
+    UC --> RI[Repository Interfaces]
+    DATA[Repository Implementations] -. implements .-> RI
+    DATA --> API[Retrofit API]
+    DATA --> DB[Room Database]
+    DATA --> DS[DataStore]
+```
+
+## Project Structure
 
 ```text
-app                 Navigation, Hilt composition root, worker
-feature/            16 feature modules, 21 independent Screen.kt files
-presentation/       ShopModel (StateFlow), shared actions, PagingSource
-domain/             Repository contracts, business rules, use cases
-data/               Repository implementations, DTO mapping
-core/model          Domain value models
-core/network        Retrofit, OkHttp, DTOs
-core/database       Room database, DAO and schema
-core/datastore      Preferences and settings
-core/security       Android Keystore AES-GCM token protection
-core/designsystem   Reusable Material 3 components & image resources
-core/navigation     Route definitions and deep link
-core/analytics      Screen analytics interface, debug log only
-core/common         Shared error types
-core/testing        Testing fixtures
-benchmark/          Optional performance instrumentation
+Cartiva/
+├── app/
+├── domain/
+├── data/
+├── presentation/
+├── core/
+│   ├── common/
+│   ├── model/
+│   ├── network/
+│   ├── database/
+│   ├── datastore/
+│   ├── designsystem/
+│   ├── navigation/
+│   ├── security/
+│   ├── analytics/
+│   └── testing/
+├── feature/
+│   ├── onboarding/
+│   ├── auth/
+│   ├── home/
+│   ├── categories/
+│   ├── search/
+│   ├── details/
+│   ├── wishlist/
+│   ├── cart/
+│   ├── delivery/
+│   ├── payment/
+│   ├── review/
+│   ├── confirmation/
+│   ├── orders/
+│   ├── notifications/
+│   ├── profile/
+│   └── settings/
+├── benchmark/
+└── .github/workflows/
 ```
 
-`feature` modules depend on shared presentation and domain; domain is Kotlin/JVM, depends on model, and has no Android dependencies. Data implements the domain contracts. Hilt binds repositories and injects top-level ViewModels. Existing feature ViewModels use typed actions and immutable state; some simple screens are stateless or hold transient UI state with rememberSaveable rather than artificial ViewModels.
+## Engineering Highlights
 
-## Run tests
+- Multi-module architecture
+- Unidirectional data flow
+- Repository and use case patterns
+- Immutable UI state
+- Offline-first product catalog
+- Debounced product search
+- Lifecycle-aware state collection
+- Centralized dependency management
+- Loading, empty and error states
+- Reusable Compose components
+- Background synchronization
+
+## Testing
+
+The repository includes:
+
+- JUnit unit tests
+- MockK
+- Turbine Flow tests
+- MockWebServer integration tests
+- Room database integration tests
+- Robolectric tests
+- Compose UI tests
+- Optional Macrobenchmark module
+
+## Getting Started
+
+1. Clone this repository.
+2. Open the project in Android Studio.
+3. Configure JDK 17 and Android SDK 37.
+4. Synchronize Gradle dependencies.
+5. Run the application on an Android device or emulator.
 
 ```bash
-./gradlew :domain:test :app:testDebugUnitTest :app:assembleDebug
-./gradlew :app:connectedDebugAndroidTest
+git clone https://github.com/EngDevHossam/Cartiva.git
 ```
 
-The connected test expects a clean English-language test device. CI configuration is in `.github/workflows/android.yml`. Optional benchmark: `./gradlew -PenableBenchmark=true :benchmark:connectedBenchmarkAndroidTest` (requires compatible device; not verified in this revision). No CI run or device benchmark is claimed.
+## API Integration
 
-## Real vs simulated
+The application integrates with JSON for product catalog data and test authentication.
 
-| Feature | Implementation |
-|---|---|
-| Catalog | DummyJSON public GET endpoints, bundled offline fallback, transactional Room refresh |
-| Pagination | Paging 3 over cached Room windowed queries; catalog fetches all remote pages separately |
-| Login / refresh | Public DummyJSON test account only; actual API calls on supported networks, encrypted local test tokens. Refresh is manual. |
-| Registration, OTP, reset | Local educational simulations; no email delivery or server account lifecycle. |
-| Payment | Deterministic checkout simulation, not Stripe integration. |
-| Orders | Local per-installation DataStore, not server synchronization or real delivery. |
-| Notifications | In-app inbox and optional local Android notification; not FCM remote push. |
-| Analytics | Debug-only local screen-pattern log; no Firebase or external analytics. |
-| Languages | UI translations and RTL; third-party catalog text can remain in its source language. |
-| Security | HTTPS and test token encryption. No production authorization, revocation, certificate pinning, server-side payment validation or encrypted order/address storage. |
+Payment, registration, OTP and shipment tracking are simulated. Orders are stored locally, and no real payments are processed.
 
-For portfolio use, this is a demo, not production commerce. Do not enter actual passwords, payment data or real delivery addresses. Clearing app data removes saved demo state. See [Architecture](docs/Architecture.md), [Verification](docs/Verification.md), [Production checklist](docs/ProductionChecklist.md).
+## Author
+
+**Hossam — Mobile Software Engineer**
+
+[GitHub](https://github.com/EngDevHossam)
