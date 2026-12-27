@@ -12,6 +12,25 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/cartiva-robo
+          key: robolectric-android-34-35-i7-v1
+      - name: Prepare verified Android runtimes for Robolectric
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.cache/cartiva-robo"
+          cd "$HOME/.cache/cartiva-robo"
+          runtime() {
+            local version="$1" digest="$2" file="android-all-instrumented-$1.jar"
+            if ! echo "$digest  $file" | sha256sum --check --status 2>/dev/null; then
+              curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 "https://repo.maven.apache.org/maven2/org/robolectric/android-all-instrumented/$version/$file" -o "$file"
+            fi
+            echo "$digest  $file" | sha256sum -c -
+          }
+          runtime 14-robolectric-10818077-i7 3fdac2d463f431c6b8d83b9d0ca739e795de75fffedee648c6761bd4bd864701
+          runtime 15-robolectric-12650502-i7 33c2d7cc4186d4605269d5d411fa1818972c5b30a9f70bfbbd3d430b076af52f
+          echo "ROBO_JARS=$PWD" >> "$GITHUB_ENV"
       - run: bash gradlew :domain:test :data:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
       - uses: actions/upload-artifact@v4
         with:
