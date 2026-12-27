@@ -23,8 +23,10 @@ jobs:
           cd "$HOME/.cache/cartiva-robo"
           runtime() {
             local version="$1" digest="$2" file="android-all-instrumented-$1.jar"
-            if ! echo "$digest  $file" | sha256sum --check --status 2>/dev/null; then
-              curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 "https://repo.maven.apache.org/maven2/org/robolectric/android-all-instrumented/$version/$file" -o "$file"
+            if [[ ! -f "$file" ]] || ! echo "$digest  $file" | sha256sum --check --status; then
+              local path="org/robolectric/android-all-instrumented/$version/$file"
+              curl -fsSL --retry 2 "https://maven-central.storage-download.googleapis.com/maven2/$path" -o "$file" ||
+                curl -fsSL --retry 2 "https://repo.maven.apache.org/maven2/$path" -o "$file"
             fi
             echo "$digest  $file" | sha256sum -c -
           }
