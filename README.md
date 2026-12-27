@@ -1,172 +1,67 @@
+# Cartiva
 
-# Cartiva — Android E-Commerce
+[Companion Ktor API](https://github.com/EngDevHossam/Cartiva-Backend) · [Android CI](https://github.com/EngDevHossam/Cartiva/actions)
 
-A modern, modular Android e-commerce application built with Kotlin and Jetpack Compose, featuring a scalable architecture, reactive state management, offline caching, and an end-to-end shopping experience.
+A native Android storefront for browsing, saving and ordering products. Explore the bundled collection as a guest, or connect to the companion Ktor API for a shared account, server-priced cart and Stripe sandbox checkout.
 
-![Kotlin](https://img.shields.io/badge/Kotlin-2.2.10-7F52FF?logo=kotlin)
-![Android](https://img.shields.io/badge/Android-Native-3DDC84?logo=android)
-![Compose](https://img.shields.io/badge/Jetpack-Compose-4285F4)
-![Architecture](https://img.shields.io/badge/Architecture-Clean%20%2B%20MVI-blue)
-![Modules](https://img.shields.io/badge/Modules-30-orange)
-![Screens](https://img.shields.io/badge/Screens-21-success)
-
-## Screenshots
-
-<p align="center">
-  <img src="screenshots/home.png" width="180"/>
-  <img src="screenshots/search.png" width="180"/>
-  <img src="screenshots/product.png" width="180"/>
+<p>
+<img src="screenshots/discover.png" width="19%" alt="Discover products">
+<img src="screenshots/dark.png" width="19%" alt="Dark theme">
+<img src="screenshots/product.png" width="19%" alt="Product details">
+<img src="screenshots/cart.png" width="19%" alt="Shopping cart">
+<img src="screenshots/checkout.png" width="19%" alt="Checkout">
 </p>
 
-<p align="center">
-  <img src="screenshots/cart.png" width="180"/>
-  <img src="screenshots/account.png" width="180"/>
-</p>
+The screenshots come from a Compose UI test with native Robolectric graphics, Android API 34 and a deterministic sample store. They use the same composables and product assets as the app.
 
-## Features
+## Run
 
-- User authentication and guest shopping
-- Onboarding and account management
-- Product catalog and categories
-- Product search, sorting and filtering
-- Product details and reviews
-- Favorites and shopping cart
-- Promotional codes and price calculations
-- Delivery address and shipping options
-- Simulated payment and checkout
-- Order history and simulated order tracking
-- Local notifications
-- Offline catalog caching
-- Pagination
-- Deep linking
-- Arabic and English localization
-- RTL support
-- Light and dark themes
-
-## Tech Stack
-
-| Technology | Purpose |
-|---|---|
-| Kotlin | Programming language |
-| Jetpack Compose | Declarative UI |
-| Material 3 | Design system |
-| Clean Architecture | Separation of concerns |
-| MVI | UI state management |
-| Hilt | Dependency injection |
-| Retrofit & OkHttp | REST API integration |
-| Room | Local database |
-| DataStore | Preferences and persistence |
-| Coroutines & Flow | Asynchronous programming |
-| StateFlow | Reactive UI state |
-| Paging 3 | Product pagination |
-| Coil | Image loading and caching |
-| WorkManager | Background synchronization |
-| Android Keystore | Secure test token storage |
-| Navigation Compose | Screen navigation |
-| GitHub Actions | CI/CD configuration |
+- Open this folder in Android Studio. Select JDK 17 under **Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK**. The wrapper pins Gradle 8.9. Use Android SDK 35, Build Tools 34.0.0 and an API 26+ device.
+- Run the debug variant. The bundled guest experience includes search, filters, saved items, cart, simulated approval and decline, and local receipts. Tap Guest to refresh the catalog or sign in.
+- For account features, start the [companion backend](https://github.com/EngDevHossam/Cartiva-Backend) first. The standard emulator reaches it at http://10.0.2.2:8090/. On a physical device, set cartivaUrl in user Gradle properties to your HTTPS API root, including its trailing slash. Only the debug variant allows cleartext to the emulator host alias.
+- Register a disposable user with at least eight password characters. Each profile has its own cart. Signing in does not transfer guest items. Access and refresh tokens stay in process memory. A cold launch starts as Guest.
+- For Stripe, set the backend test key, sign in and create a checkout. Use the hosted sandbox, then return and choose Verify payment. Keep the app process alive. Discarding a session locally does not cancel the hosted URL. No real charges or shipping.
 
 ## Architecture
 
-The application follows Clean Architecture principles combined with MVI and a multi-module structure.
+| Gradle module | Responsibilities |
+| --- | --- |
+| app | Compose and Material 3, Hilt injection, navigation, StateFlow, actions, one-time effects and WorkManager |
+| core | Shared Retrofit and OkHttp setup, endpoint validation and infrastructure dependencies |
+| data | REST API, token rotation on 401, Room transactions and mapping |
+| domain | Pure Kotlin contract, basket rules, receipt validation and integer-cent totals |
 
-```mermaid
-flowchart TD
-    UI[Jetpack Compose UI] --> VM[ViewModel / MVI]
-    VM --> UC[Use Cases]
-    UC --> RI[Repository Interfaces]
-    DATA[Repository Implementations] -. implements .-> RI
-    DATA --> API[Retrofit API]
-    DATA --> DB[Room Database]
-    DATA --> DS[DataStore]
+The catalog refresh fetches API pages of eight, then commits the completed snapshot to Room. Network failure leaves the previous snapshot intact. Paging 3 presents chunks of the filtered local list. This design suits a small catalog. It keeps search available offline, with a memory cost proportional to the catalog size. The periodic sync requests a network connection and runs on a six-hour schedule subject to Android scheduling.
+
+Guest edits are local. Account writes require connectivity and use the server as the source of truth. The service recalculates prices and saves a receipt snapshot. The demo checkout is clearly separated from Stripe test payments.
+
+## Verification
+
+```sh
+./gradlew :domain:test :data:testDebugUnitTest :app:testDebugUnitTest
+./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
+./gradlew :app:connectedDebugAndroidTest
 ```
 
-## Project Structure
+The last command requires an attached emulator or device. The local JVM suite covers Room relations and rollback behavior, cached products on network errors, account isolation, token refresh, totals, view-model state and a shopping flow. ScreensTest writes images to screenshots/. To regenerate after outputs are removed, rerun :app:testDebugUnitTest with --rerun-tasks. GitHub Actions runs tests, assembles debug artifacts and checks Android lint.
 
-```text
-Cartiva/
-├── app/
-├── domain/
-├── data/
-├── presentation/
-├── core/
-│   ├── common/
-│   ├── model/
-│   ├── network/
-│   ├── database/
-│   ├── datastore/
-│   ├── designsystem/
-│   ├── navigation/
-│   ├── security/
-│   ├── analytics/
-│   └── testing/
-├── feature/
-│   ├── onboarding/
-│   ├── auth/
-│   ├── home/
-│   ├── categories/
-│   ├── search/
-│   ├── details/
-│   ├── wishlist/
-│   ├── cart/
-│   ├── delivery/
-│   ├── payment/
-│   ├── review/
-│   ├── confirmation/
-│   ├── orders/
-│   ├── notifications/
-│   ├── profile/
-│   └── settings/
-├── benchmark/
-└── .github/workflows/
+## Debugging
+
+- Launch a deep link with `adb shell am start -a android.intent.action.VIEW -d cartiva://product/88 com.hossam.cartiva`.
+- Break in ShopViewModel.pay and Repository.submit to inspect approved, declined and duplicate actions. In Database Inspector inspect Article, Star, CartRow, Receipt and Purchased.
+- Use Network Inspector with disposable credentials. Avoid sharing access tokens, refresh tokens or Checkout URLs in logs. StrictMode flags selected main-thread disk and network work. LeakCanary is debug-only.
+- Run `sh tools/profile.sh` with a connected test device to collect cold-start timing, graphics frame data and a memory snapshot under build/profile. For allocation detail, use Android Studio Profiler. Local JVM render times do not measure device performance.
+
+## Sample data
+
+Product images and catalog text come from [DummyJSON](https://dummyjson.com/products), IDs 78–100. The sample store has no affiliation with the represented brands.
+
+## Optional API integration test
+
+With the companion development server running on localhost:8090 and an empty or disposable seeded database:
+
+```sh
+CARTIVA_INTEGRATION=1 ./gradlew :data:testDebugUnitTest --tests shop.data.LiveApiTest --rerun-tasks
 ```
 
-## Engineering Highlights
-
-- Multi-module architecture
-- Unidirectional data flow
-- Repository and use case patterns
-- Immutable UI state
-- Offline-first product catalog
-- Debounced product search
-- Lifecycle-aware state collection
-- Centralized dependency management
-- Loading, empty and error states
-- Reusable Compose components
-- Background synchronization
-
-## Testing
-
-The repository includes:
-
-- JUnit unit tests
-- MockK
-- Turbine Flow tests
-- MockWebServer integration tests
-- Room database integration tests
-- Robolectric tests
-- Compose UI tests
-- Optional Macrobenchmark module
-
-## Getting Started
-
-1. Clone this repository.
-2. Open the project in Android Studio.
-3. Configure JDK 17 and Android SDK 37.
-4. Synchronize Gradle dependencies.
-5. Run the application on an Android device or emulator.
-
-```bash
-git clone https://github.com/EngDevHossam/Cartiva.git
-```
-
-## API Integration
-
-The application integrates with JSON for product catalog data and test authentication.
-
-Payment, registration, OTP and shipment tracking are simulated. Orders are stored locally, and no real payments are processed.
-
-## Author
-
-**Hossam — Mobile Software Engineer**
-
-[GitHub](https://github.com/EngDevHossam)
+This uses the Android repository, Retrofit DTOs and an in-memory Room database. It creates a test account, saves products, signs back in and verifies a server-issued receipt. The test is skipped by default so normal pull requests do not require a live server.

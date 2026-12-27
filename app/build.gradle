@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+    id "org.jetbrains.kotlin.kapt"
+    id "com.google.dagger.hilt.android"
+}
+android {
+    testOptions.unitTests.includeAndroidResources = true
+    namespace 'shop.cartiva'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.hossam.cartiva'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+        buildConfigField "String", "API_URL", "\"" + (project.findProperty("cartivaUrl") ?: "http://10.0.2.2:8090/") + "\""
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = '17' }
+    buildFeatures { compose true; buildConfig true }
+}
+dependencies {
+    implementation "com.google.dagger:hilt-android:2.52"
+    kapt "com.google.dagger:hilt-compiler:2.52"
+    implementation "androidx.paging:paging-compose:3.3.5"
+    testImplementation "org.robolectric:robolectric:4.14.1"
+    testImplementation platform("androidx.compose:compose-bom:2024.12.01")
+    testImplementation "androidx.compose.ui:ui-test-junit4"
+    implementation project(':domain')
+    implementation project(':core')
+    implementation project(':data')
+    implementation platform('androidx.compose:compose-bom:2024.12.01')
+    implementation 'androidx.activity:activity-compose:1.9.3'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-core'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.7'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7'
+    implementation 'io.coil-kt:coil-compose:2.7.0'
+    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0'
+    androidTestImplementation platform('androidx.compose:compose-bom:2024.12.01')
+    androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest'
+}
+kapt { correctErrorTypes = true }
+tasks.withType(Test).configureEach {
+    maxHeapSize = "1700m"
+    if (System.getenv('ROBO_JARS')) systemProperty 'robolectric.dependency.dir', System.getenv('ROBO_JARS')
+    systemProperty 'cartiva.images', rootProject.file('screenshots').absolutePath
+}

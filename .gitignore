@@ -1,7 +1,11 @@
-.gradle/
 .idea/
-**/build/
+.gradle/
+.kotlin/
+build/
 local.properties
 *.iml
-.kotlin/
-/demo/
+*.jks
+*.keystore
+.env*
+__pycache__/
+.DS_Store
